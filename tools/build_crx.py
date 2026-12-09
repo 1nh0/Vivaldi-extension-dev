@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a signed CRX3 from src/ with a given version.
-usage: build_crx.py <version> <key.pem> <repo owner/name> <outdir>"""
+usage: build_crx.py <version> <key.pem> <repo owner/name> <outdir> [tag, default = version]"""
 import sys, os, json, struct, hashlib, zipfile, shutil, tempfile
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import padding
@@ -15,7 +15,8 @@ def varint(n):
 def field(num, data):  # length-delimited protobuf field
     return varint((num << 3) | 2) + varint(len(data)) + data
 
-def main(version, keyfile, repo, outdir):
+def main(version, keyfile, repo, outdir, tag=None):
+    tag = tag or version
     key = serialization.load_pem_private_key(open(keyfile, "rb").read(), None)
     pub = key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
     crx_id = hashlib.sha256(pub).digest()[:16]
@@ -45,11 +46,11 @@ def main(version, keyfile, repo, outdir):
     xml = f"""<?xml version='1.0' encoding='UTF-8'?>
 <gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>
   <app appid='{ext_id}'>
-    <updatecheck codebase='https://github.com/{repo}/releases/download/v{version}/{name}' version='{version}' />
+    <updatecheck codebase='https://github.com/{repo}/releases/download/{tag}/{name}' version='{version}' />
   </app>
 </gupdate>
 """
     open(os.path.join(outdir, f"updates-{version}.xml"), "w").write(xml)
     print(ext_id)
 
-main(*sys.argv[1:5])
+main(*sys.argv[1:6])
