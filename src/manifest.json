@@ -1,9 +1,0 @@
-{
-  "manifest_version": 3,
-  "name": "Update Test (throwaway)",
-  "version": "0.0.0",
-  "description": "Throwaway extension to test CRX auto-update from GitHub releases.",
-  "action": { "default_popup": "popup.html", "default_title": "Update Test" },
-  "permissions": ["storage"],
-  "background": { "service_worker": "background.js" }
-}
